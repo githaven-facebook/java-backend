@@ -3,6 +3,7 @@ package com.facebook.backend.service;
 import com.facebook.backend.dto.request.CreateCommentRequest;
 import com.facebook.backend.dto.response.CommentResponse;
 import com.facebook.backend.entity.Comment;
+import com.facebook.backend.entity.Notification.NotificationType;
 import com.facebook.backend.entity.Post;
 import com.facebook.backend.entity.User;
 import com.facebook.backend.exception.BadRequestException;
@@ -23,6 +24,7 @@ public class CommentService {
     private final PostRepository postRepository;
     private final PostService postService;
     private final UserService userService;
+    private final NotificationService notificationService;
 
     @Transactional
     public CommentResponse createComment(Long postId, Long userId, CreateCommentRequest request) {
@@ -37,6 +39,17 @@ public class CommentService {
 
         comment = commentRepository.save(comment);
         postRepository.incrementCommentCount(postId);
+
+        Long authorId = post.getAuthor().getId();
+        if (!authorId.equals(userId)) {
+            notificationService.createNotification(
+                    authorId,
+                    userId,
+                    NotificationType.COMMENT,
+                    postId,
+                    author.getFirstName() + " " + author.getLastName() + " commented on your post"
+            );
+        }
 
         return CommentResponse.from(comment);
     }

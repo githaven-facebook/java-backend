@@ -4,6 +4,7 @@ import com.facebook.backend.dto.response.FriendshipResponse;
 import com.facebook.backend.dto.response.UserResponse;
 import com.facebook.backend.entity.Friendship;
 import com.facebook.backend.entity.Friendship.FriendshipStatus;
+import com.facebook.backend.entity.Notification.NotificationType;
 import com.facebook.backend.entity.User;
 import com.facebook.backend.exception.BadRequestException;
 import com.facebook.backend.exception.ResourceNotFoundException;
@@ -22,6 +23,7 @@ public class FriendshipService {
 
     private final FriendshipRepository friendshipRepository;
     private final UserService userService;
+    private final NotificationService notificationService;
 
     @Transactional
     public FriendshipResponse sendFriendRequest(Long requesterId, Long addresseeId) {
@@ -43,6 +45,15 @@ public class FriendshipService {
                 .build();
 
         friendship = friendshipRepository.save(friendship);
+
+        notificationService.createNotification(
+                addresseeId,
+                requesterId,
+                NotificationType.FRIEND_REQUEST,
+                friendship.getId(),
+                requester.getFirstName() + " " + requester.getLastName() + " sent you a friend request"
+        );
+
         return FriendshipResponse.from(friendship);
     }
 
@@ -61,6 +72,18 @@ public class FriendshipService {
 
         friendship.setStatus(accept ? FriendshipStatus.ACCEPTED : FriendshipStatus.REJECTED);
         friendship = friendshipRepository.save(friendship);
+
+        if (accept) {
+            User addressee = friendship.getAddressee();
+            notificationService.createNotification(
+                    friendship.getRequester().getId(),
+                    userId,
+                    NotificationType.FRIEND_ACCEPT,
+                    friendship.getId(),
+                    addressee.getFirstName() + " " + addressee.getLastName() + " accepted your friend request"
+            );
+        }
+
         return FriendshipResponse.from(friendship);
     }
 

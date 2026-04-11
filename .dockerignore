@@ -1,0 +1,9 @@
+.git
+.gitignore
+.omc
+.idea
+.vscode
+*.iml
+build/
+!gradle/wrapper/gradle-wrapper.jar
+README.md

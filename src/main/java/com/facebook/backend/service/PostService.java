@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -85,8 +86,9 @@ public class PostService {
     }
 
     public Page<PostResponse> getFeed(List<Long> friendIds, Long currentUserId, Pageable pageable) {
-        friendIds.add(currentUserId);
-        return postRepository.findByAuthorIds(friendIds, pageable)
+        List<Long> authorIds = new ArrayList<>(friendIds);
+        authorIds.add(currentUserId);
+        return postRepository.findByAuthorIds(authorIds, pageable)
                 .map(post -> {
                     boolean liked = postLikeRepository.existsByPostIdAndUserId(post.getId(), currentUserId);
                     return PostResponse.from(post, liked);

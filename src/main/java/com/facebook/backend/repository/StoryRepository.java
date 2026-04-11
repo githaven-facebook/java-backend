@@ -1,0 +1,23 @@
+package com.facebook.backend.repository;
+
+import com.facebook.backend.entity.Story;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface StoryRepository extends JpaRepository<Story, Long> {
+
+    @Query("SELECT s FROM Story s WHERE s.author.id = :userId AND s.expiresAt > :now ORDER BY s.createdAt DESC")
+    List<Story> findActiveByAuthorId(@Param("userId") Long userId, @Param("now") LocalDateTime now);
+
+    @Query("SELECT s FROM Story s WHERE s.author.id IN :userIds AND s.expiresAt > :now ORDER BY s.createdAt DESC")
+    List<Story> findActiveFeedStories(@Param("userIds") List<Long> userIds, @Param("now") LocalDateTime now);
+
+    @Modifying
+    @Query("DELETE FROM Story s WHERE s.expiresAt < :now")
+    void deleteExpired(@Param("now") LocalDateTime now);
+}

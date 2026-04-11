@@ -36,9 +36,7 @@ public class CommentService {
                 .build();
 
         comment = commentRepository.save(comment);
-
-        post.setCommentCount(post.getCommentCount() + 1);
-        postRepository.save(post);
+        postRepository.incrementCommentCount(postId);
 
         return CommentResponse.from(comment);
     }
@@ -58,10 +56,7 @@ public class CommentService {
             throw new BadRequestException("You can only delete your own comments");
         }
 
-        Post post = comment.getPost();
-        post.setCommentCount(Math.max(0, post.getCommentCount() - 1));
-        postRepository.save(post);
-
+        postRepository.decrementCommentCount(comment.getPost().getId());
         commentRepository.delete(comment);
     }
 }

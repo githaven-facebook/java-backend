@@ -84,18 +84,16 @@ class CommentServiceTest {
         CommentResponse response = commentService.createComment(1L, 1L, request);
 
         assertThat(response.getContent()).isEqualTo("Test comment");
-        assertThat(testPost.getCommentCount()).isEqualTo(1);
-        verify(postRepository).save(testPost);
+        verify(postRepository).incrementCommentCount(1L);
     }
 
     @Test
     void deleteComment_shouldDeleteAndDecrementCount() {
-        testPost.setCommentCount(1);
         when(commentRepository.findById(1L)).thenReturn(Optional.of(testComment));
 
         commentService.deleteComment(1L, 1L);
 
-        assertThat(testPost.getCommentCount()).isEqualTo(0);
+        verify(postRepository).decrementCommentCount(1L);
         verify(commentRepository).delete(testComment);
     }
 

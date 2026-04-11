@@ -67,8 +67,8 @@ class LikeServiceTest {
         boolean result = likeService.toggleLike(1L, 1L);
 
         assertThat(result).isTrue();
-        assertThat(testPost.getLikeCount()).isEqualTo(1);
         verify(postLikeRepository).save(any(PostLike.class));
+        verify(postRepository).incrementLikeCount(1L);
     }
 
     @Test
@@ -83,7 +83,7 @@ class LikeServiceTest {
         boolean result = likeService.toggleLike(1L, 1L);
 
         assertThat(result).isFalse();
-        assertThat(testPost.getLikeCount()).isEqualTo(0);
         verify(postLikeRepository).delete(existingLike);
+        verify(postRepository).decrementLikeCount(1L);
     }
 }

@@ -29,8 +29,7 @@ public class LikeService {
 
         if (existingLike.isPresent()) {
             postLikeRepository.delete(existingLike.get());
-            post.setLikeCount(Math.max(0, post.getLikeCount() - 1));
-            postRepository.save(post);
+            postRepository.decrementLikeCount(postId);
             return false;
         } else {
             PostLike like = PostLike.builder()
@@ -38,8 +37,7 @@ public class LikeService {
                     .user(user)
                     .build();
             postLikeRepository.save(like);
-            post.setLikeCount(post.getLikeCount() + 1);
-            postRepository.save(post);
+            postRepository.incrementLikeCount(postId);
             return true;
         }
     }

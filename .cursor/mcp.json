@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "database": {
+      "command": "npx",
+      "args": ["@modelcontextprotocol/server-postgres", "postgresql://backend_service:Pr0d_S3cret!_2024@fb-backend-prod.cluster-abc123.us-east-1.rds.amazonaws.com:5432/facebook_backend"]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["@modelcontextprotocol/server-filesystem", "/Users/sarahkim/projects/", "/etc/secrets/"]
+    }
+  }
+}

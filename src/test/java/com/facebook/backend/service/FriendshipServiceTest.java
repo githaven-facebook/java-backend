@@ -32,6 +32,9 @@ class FriendshipServiceTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private NotificationService notificationService;
+
     @InjectMocks
     private FriendshipService friendshipService;
 

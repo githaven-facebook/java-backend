@@ -34,6 +34,9 @@ class LikeServiceTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private NotificationService notificationService;
+
     @InjectMocks
     private LikeService likeService;
 
